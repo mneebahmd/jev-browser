@@ -8,6 +8,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { JevBrowser } from "../src/session.mjs";
 import { formatRead } from "../src/prune.mjs";
 
@@ -120,10 +122,17 @@ server.registerTool("browser_act", {
 
 server.registerTool("browser_screenshot", {
   title: "Screenshot",
-  description: "Screenshot of the current page (viewport unless full_page).",
-  inputSchema: { full_page: z.boolean().optional() },
-}, wrap(async ({ full_page }) => {
+  description: "Screenshot of the current page (viewport unless full_page). With save_path (absolute .png path inside a docs/tie-tools/_screenshots folder) the PNG is also written to disk and the path is returned as text.",
+  inputSchema: { full_page: z.boolean().optional(), save_path: z.string().optional() },
+}, wrap(async ({ full_page, save_path }) => {
   const buf = await (await browser()).screenshot({ fullPage: !!full_page });
+  if (save_path) {
+    const abs = resolve(save_path);
+    if (!abs.endsWith(".png") || !abs.includes(`${sep}docs${sep}tie-tools${sep}_screenshots${sep}`)) throw new Error("save_path must be an absolute .png path under docs/tie-tools/_screenshots/");
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, buf);
+    return text({ saved: abs, bytes: buf.length });
+  }
   return { content: [{ type: "image", data: buf.toString("base64"), mimeType: "image/png" }] };
 }));
 

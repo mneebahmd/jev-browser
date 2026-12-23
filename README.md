@@ -92,7 +92,7 @@ From a source checkout the server reads `OPENROUTER_API_KEY` (or `TYPESAFE_API_K
 | `browser_snapshot(diff?, interactive?, filter?, urls?, max_chars?)` | compact numbered element list, for taking over; the options below narrow it |
 | `browser_act(action, element, value?, key?, destination?, accept_dialog?)` | act on an element directly, no model; confirm/prompt dialogs are dismissed unless `accept_dialog` |
 | `browser_read(question, max_chars?)` | the page text that helps answer a question; Jev drops the rest |
-| `browser_screenshot(full_page?)` | PNG image |
+| `browser_screenshot(full_page?, save_path?)` | PNG image, or writes it to `save_path` (docs screenshots folder only) |
 | `browser_close()` | end the session |
 
 ### Reading a page: `browser_read`
